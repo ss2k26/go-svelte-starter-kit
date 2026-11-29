@@ -1,8 +1,8 @@
-# go-svelte-starter-kit (famku)
+# Fondasi: Go + Svelte starter kit
 
 Go API + Svelte 5 SPA with accounts and security built in: the starting point for new apps on the
 [platform](https://github.com/ss2k26/app). `bin/platform new-app <name> go` downloads this repo into `htdocs/<name>`,
-renames `famku` to your app name and creates `app.env` with fresh secrets.
+renames `fondasi` to your app name and creates `app.env` with fresh secrets.
 
 ## Features
 - **Login**: sign in with **username or email**; usernames are unique, case-insensitive (3-30 chars: a-z 0-9 . _ -), changeable in the profile. Argon2id (+ optional pepper), opaque server-side sessions (`__Host-` cookie, HttpOnly, Secure), idle + absolute timeouts, session list / revoke.
@@ -30,9 +30,9 @@ Dockerfile                        node build -> go build -> distroless (static, 
 ```bash
 bin/platform new-app myapp go          # downloads this kit, creates htdocs/myapp/app.env + stacks/apps/myapp/compose.yml
 bin/platform build-app myapp && bin/platform up myapp
-# first user (no e-mail needed): put FAMKU_PASSWORD=... in htdocs/myapp/app.env, restart, then
+# first user (no e-mail needed): put FONDASI_PASSWORD=... in htdocs/myapp/app.env, restart, then
 bin/platform exec myapp app /server -create-user -email you@example.com -name You -username you
-# afterwards remove FAMKU_PASSWORD from app.env
+# afterwards remove FONDASI_PASSWORD from app.env
 ```
 Settings and secrets live in **`htdocs/myapp/app.env`** next to the code; the stack folder only holds `compose.yml` and the routing `.env`.
 Migrations run on start. SQLite data is in the Docker volume `myapp_data` (`/data`).
@@ -57,12 +57,12 @@ Switching engines later means exporting the data yourself: the schemas are equiv
 Create the database and user first:
 ```sql
 -- MySQL / MariaDB
-CREATE DATABASE famku CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
-CREATE USER 'famku'@'%' IDENTIFIED BY 'change-me';
-GRANT ALL PRIVILEGES ON famku.* TO 'famku'@'%';
+CREATE DATABASE fondasi CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
+CREATE USER 'fondasi'@'%' IDENTIFIED BY 'change-me';
+GRANT ALL PRIVILEGES ON fondasi.* TO 'fondasi'@'%';
 -- PostgreSQL
-CREATE ROLE famku LOGIN PASSWORD 'change-me';
-CREATE DATABASE famku OWNER famku ENCODING 'UTF8' TEMPLATE template0;
+CREATE ROLE fondasi LOGIN PASSWORD 'change-me';
+CREATE DATABASE fondasi OWNER fondasi ENCODING 'UTF8' TEMPLATE template0;
 ```
 
 Backup (SQLite, while running): `docker exec` is not available in the distroless image, so back up the volume:

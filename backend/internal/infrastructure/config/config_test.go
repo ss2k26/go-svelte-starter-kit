@@ -38,11 +38,11 @@ func TestProductionGate(t *testing.T) {
 			t.Errorf("missing complaint %q in %v", want, err)
 		}
 	}
-	set(t, map[string]string{"APP_ENV": "production", "PUBLIC_URL": "https://famku.example.com", "DB_PASSWORD": "x", "CORS_ALLOWED_ORIGINS": "*"})
+	set(t, map[string]string{"APP_ENV": "production", "PUBLIC_URL": "https://fondasi.example.com", "DB_PASSWORD": "x", "CORS_ALLOWED_ORIGINS": "*"})
 	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "explicit origins") {
 		t.Fatalf("wildcard CORS must be refused: %v", err)
 	}
-	set(t, map[string]string{"APP_ENV": "production", "PUBLIC_URL": "https://famku.example.com", "DB_PASSWORD": "x"})
+	set(t, map[string]string{"APP_ENV": "production", "PUBLIC_URL": "https://fondasi.example.com", "DB_PASSWORD": "x"})
 	c, err := Load()
 	if err != nil {
 		t.Fatal(err)

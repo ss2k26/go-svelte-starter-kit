@@ -1,5 +1,5 @@
 -- +goose Up
--- famku schema v2: unique username per user (sign in with username or email).
+-- fondasi schema v2: unique username per user (sign in with username or email).
 -- Existing rows get a placeholder ("user" + the first 10 characters of the id); the owner can change it in the profile.
 
 ALTER TABLE users ADD COLUMN username VARCHAR(30) NULL AFTER email;

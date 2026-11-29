@@ -10,7 +10,7 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	"famku/internal/infrastructure/persistence/dialect"
+	"fondasi/internal/infrastructure/persistence/dialect"
 )
 
 // Options selects and tunes the connection. DSN, when set, replaces the one built from Params.

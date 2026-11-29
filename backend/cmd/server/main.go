@@ -5,7 +5,7 @@
 //	server -migrate              apply pending database migrations and exit
 //	server -migrate-status       list the migrations and their state, then exit
 //	server -migrate-down         roll back the latest migration and exit (can destroy data)
-//	server -create-user          create a verified user (reads FAMKU_PASSWORD, -email, -name, -username); works with REGISTRATION_OPEN=false
+//	server -create-user          create a verified user (reads FONDASI_PASSWORD, -email, -name, -username); works with REGISTRATION_OPEN=false
 package main
 
 import (
@@ -22,19 +22,19 @@ import (
 	"syscall"
 	"time"
 
-	"famku/internal/delivery/httpapi"
-	"famku/internal/infrastructure/captcha"
-	"famku/internal/infrastructure/config"
-	"famku/internal/infrastructure/mailer"
-	"famku/internal/infrastructure/persistence/database"
-	"famku/internal/infrastructure/persistence/dialect"
-	"famku/internal/infrastructure/persistence/memory"
-	"famku/internal/infrastructure/persistence/migrator"
-	"famku/internal/infrastructure/persistence/repository"
-	"famku/internal/infrastructure/ratelimit"
-	"famku/internal/infrastructure/security"
-	"famku/internal/infrastructure/webui"
-	"famku/internal/usecase"
+	"fondasi/internal/delivery/httpapi"
+	"fondasi/internal/infrastructure/captcha"
+	"fondasi/internal/infrastructure/config"
+	"fondasi/internal/infrastructure/mailer"
+	"fondasi/internal/infrastructure/persistence/database"
+	"fondasi/internal/infrastructure/persistence/dialect"
+	"fondasi/internal/infrastructure/persistence/memory"
+	"fondasi/internal/infrastructure/persistence/migrator"
+	"fondasi/internal/infrastructure/persistence/repository"
+	"fondasi/internal/infrastructure/ratelimit"
+	"fondasi/internal/infrastructure/security"
+	"fondasi/internal/infrastructure/webui"
+	"fondasi/internal/usecase"
 )
 
 // stores is what the composition root needs from a persistence adapter.
@@ -52,7 +52,7 @@ func main() {
 	migrateUp := flag.Bool("migrate", false, "apply database migrations and exit")
 	migrateDown := flag.Bool("migrate-down", false, "roll back the latest migration and exit (can destroy data)")
 	migrateStatus := flag.Bool("migrate-status", false, "show the state of the migrations and exit")
-	createUser := flag.Bool("create-user", false, "create a verified user (password from FAMKU_PASSWORD)")
+	createUser := flag.Bool("create-user", false, "create a verified user (password from FONDASI_PASSWORD)")
 	email := flag.String("email", "", "with -create-user")
 	name := flag.String("name", "", "with -create-user")
 	username := flag.String("username", "", "with -create-user (default: derived from the email)")
@@ -104,9 +104,9 @@ func main() {
 		logger.Error("captcha", "err", err)
 		os.Exit(2)
 	}
-	var mail usecase.Mailer = mailer.Log{App: "Famku", Logger: logger}
+	var mail usecase.Mailer = mailer.Log{App: "Fondasi", Logger: logger}
 	if cfg.MailDriver == "smtp" {
-		mail = &mailer.SMTP{App: "Famku", Host: cfg.SMTPHost, Port: cfg.SMTPPort, User: cfg.SMTPUser, Password: cfg.SMTPPass,
+		mail = &mailer.SMTP{App: "Fondasi", Host: cfg.SMTPHost, Port: cfg.SMTPPort, User: cfg.SMTPUser, Password: cfg.SMTPPass,
 			From: cfg.SMTPFrom, TLS: cfg.SMTPTLS, Logger: logger}
 	}
 	attempts := ratelimit.NewAttempts()
@@ -117,14 +117,14 @@ func main() {
 		Users: st.users, Sessions: st.sessions, OneTime: st.tokens, Recovery: st.recovery, Audit: st.audit,
 		Hasher: hasher, Crypto: security.Tokens{}, TOTP: security.TOTP{}, Mailer: mail, Captcha: captchaProv, Attempts: attempts,
 	}, usecase.AuthConfig{
-		BaseURL: cfg.PublicURL, Issuer: "Famku", RegistrationOpen: cfg.RegistrationOpen, RequireVerifiedEmail: cfg.RequireVerifiedEmail,
+		BaseURL: cfg.PublicURL, Issuer: "Fondasi", RegistrationOpen: cfg.RegistrationOpen, RequireVerifiedEmail: cfg.RequireVerifiedEmail,
 		CaptchaMode: cfg.CaptchaMode, CaptchaAfterFailures: cfg.CaptchaAfter, LockAfterFailures: cfg.LockAfterFailures,
 		LockDuration: cfg.LockDuration, SessionIdle: cfg.SessionIdle, SessionAbsolute: cfg.SessionAbsolute,
 		ResetTTL: 30 * time.Minute, VerifyTTL: 24 * time.Hour,
 	})
 
 	if *createUser {
-		pw := os.Getenv("FAMKU_PASSWORD")
+		pw := os.Getenv("FONDASI_PASSWORD")
 		u, err := auth.CreateVerifiedUser(ctx, *name, *username, *email, pw)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "create-user:", err)

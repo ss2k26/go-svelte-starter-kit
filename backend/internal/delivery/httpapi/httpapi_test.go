@@ -14,13 +14,13 @@ import (
 	"testing/fstest"
 	"time"
 
-	"famku/internal/delivery/httpapi"
-	"famku/internal/infrastructure/captcha"
-	"famku/internal/infrastructure/config"
-	"famku/internal/infrastructure/persistence/memory"
-	"famku/internal/infrastructure/ratelimit"
-	"famku/internal/infrastructure/security"
-	"famku/internal/usecase"
+	"fondasi/internal/delivery/httpapi"
+	"fondasi/internal/infrastructure/captcha"
+	"fondasi/internal/infrastructure/config"
+	"fondasi/internal/infrastructure/persistence/memory"
+	"fondasi/internal/infrastructure/ratelimit"
+	"fondasi/internal/infrastructure/security"
+	"fondasi/internal/usecase"
 )
 
 type mailbox struct {
@@ -72,7 +72,7 @@ func newApp(t *testing.T, mut func(*config.Config)) *app {
 		Hasher: security.NewArgon2Hasher(security.Argon2Params{MemoryKiB: 1024, Iterations: 1, Parallelism: 1, SaltLen: 16, KeyLen: 32, MaxParallel: 2}, "pepper"),
 		Crypto: security.Tokens{}, TOTP: security.TOTP{}, Mailer: mb, Captcha: cap, Attempts: ratelimit.NewAttempts(),
 	}, usecase.AuthConfig{
-		BaseURL: cfg.PublicURL, Issuer: "Famku", RegistrationOpen: cfg.RegistrationOpen, RequireVerifiedEmail: cfg.RequireVerifiedEmail,
+		BaseURL: cfg.PublicURL, Issuer: "Fondasi", RegistrationOpen: cfg.RegistrationOpen, RequireVerifiedEmail: cfg.RequireVerifiedEmail,
 		CaptchaMode: cfg.CaptchaMode, CaptchaAfterFailures: cfg.CaptchaAfter, LockAfterFailures: cfg.LockAfterFailures, LockDuration: cfg.LockDuration,
 		SessionIdle: cfg.SessionIdle, SessionAbsolute: cfg.SessionAbsolute, ResetTTL: 30 * time.Minute, VerifyTTL: 24 * time.Hour,
 	})

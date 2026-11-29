@@ -1,5 +1,5 @@
 -- +goose Up
--- famku schema v1 (MySQL 8.0.19+ / MariaDB 10.6+). All identifiers and hashes use utf8mb4_bin (exact match).
+-- fondasi schema v1 (MySQL 8.0.19+ / MariaDB 10.6+). All identifiers and hashes use utf8mb4_bin (exact match).
 
 CREATE TABLE users (
   id               CHAR(32)     NOT NULL,

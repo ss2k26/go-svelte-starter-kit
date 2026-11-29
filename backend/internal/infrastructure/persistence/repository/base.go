@@ -9,9 +9,9 @@ import (
 	"fmt"
 	"reflect"
 
-	"famku/internal/domain"
-	"famku/internal/infrastructure/persistence/database"
-	"famku/internal/infrastructure/persistence/sqlbuild"
+	"fondasi/internal/domain"
+	"fondasi/internal/infrastructure/persistence/database"
+	"fondasi/internal/infrastructure/persistence/sqlbuild"
 )
 
 // Page sizes of Paginate.

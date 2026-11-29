@@ -5,9 +5,9 @@ import (
 	"errors"
 	"time"
 
-	"famku/internal/domain"
-	"famku/internal/infrastructure/persistence/database"
-	"famku/internal/infrastructure/persistence/sqlbuild"
+	"fondasi/internal/domain"
+	"fondasi/internal/infrastructure/persistence/database"
+	"fondasi/internal/infrastructure/persistence/sqlbuild"
 )
 
 const maxListedSessions = 50

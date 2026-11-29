@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"famku/internal/infrastructure/persistence/dialect"
+	"fondasi/internal/infrastructure/persistence/dialect"
 )
 
 func TestEveryEngineHasTheSameVersions(t *testing.T) {

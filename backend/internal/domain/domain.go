@@ -119,7 +119,7 @@ var reservedUsernames = map[string]struct{}{}
 
 func init() {
 	for _, n := range strings.Fields(`admin administrator root system support help security staff moderator mod owner api www mail
-		postmaster webmaster hostmaster abuse noreply no-reply null undefined anonymous me you famku login logout register signup
+		postmaster webmaster hostmaster abuse noreply no-reply null undefined anonymous me you fondasi login logout register signup
 		signin signout account settings`) {
 		reservedUsernames[n] = struct{}{}
 	}

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"famku/internal/domain"
+	"fondasi/internal/domain"
 )
 
 const (

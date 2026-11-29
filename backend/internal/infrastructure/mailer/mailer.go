@@ -55,7 +55,7 @@ type SMTP struct {
 	Port     int
 	User     string
 	Password string
-	From     string // "Famku <no-reply@example.com>"
+	From     string // "Fondasi <no-reply@example.com>"
 	TLS      string // starttls (587) | tls (465) | none (local relay / MailHog only)
 	Logger   *slog.Logger
 }
@@ -131,7 +131,7 @@ func (s *SMTP) send(ctx context.Context, to, subject, body string) error {
 	h("To", rcpt.String())
 	h("Subject", mime.QEncoding.Encode("utf-8", subject))
 	h("Date", time.Now().Format(time.RFC1123Z))
-	h("Message-ID", fmt.Sprintf("<%d.%s@%s>", time.Now().UnixNano(), "famku", s.Host))
+	h("Message-ID", fmt.Sprintf("<%d.%s@%s>", time.Now().UnixNano(), "fondasi", s.Host))
 	h("MIME-Version", "1.0")
 	h("Content-Type", `text/plain; charset="utf-8"`)
 	h("Content-Transfer-Encoding", "quoted-printable")

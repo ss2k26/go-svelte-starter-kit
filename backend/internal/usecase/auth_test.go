@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"famku/internal/domain"
-	"famku/internal/infrastructure/persistence/memory"
-	"famku/internal/infrastructure/ratelimit"
-	"famku/internal/infrastructure/security"
-	"famku/internal/usecase"
+	"fondasi/internal/domain"
+	"fondasi/internal/infrastructure/persistence/memory"
+	"fondasi/internal/infrastructure/ratelimit"
+	"fondasi/internal/infrastructure/security"
+	"fondasi/internal/usecase"
 )
 
 // ---- fakes -------------------------------------------------------------------------------------
@@ -81,7 +81,7 @@ func setup(t *testing.T, mut func(*usecase.AuthConfig)) *env {
 	st := memory.New()
 	e := &env{store: st, hasher: &fakeHasher{}, mail: &fakeMailer{}, clk: &clock{t: time.Date(2026, 11, 25, 10, 0, 0, 0, time.UTC)}}
 	cfg := usecase.AuthConfig{
-		BaseURL: "https://famku.test", Issuer: "Famku", RegistrationOpen: true, CaptchaMode: "adaptive",
+		BaseURL: "https://fondasi.test", Issuer: "Fondasi", RegistrationOpen: true, CaptchaMode: "adaptive",
 		CaptchaAfterFailures: 3, LockAfterFailures: 5, LockDuration: 15 * time.Minute,
 		SessionIdle: time.Hour, SessionAbsolute: 24 * time.Hour, ResetTTL: 30 * time.Minute, VerifyTTL: 24 * time.Hour,
 	}

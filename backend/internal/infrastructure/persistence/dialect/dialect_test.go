@@ -29,12 +29,12 @@ func TestGetAndAliases(t *testing.T) {
 }
 
 func TestDSN(t *testing.T) {
-	p := Params{Path: "/data/famku.db", Host: "db", Port: "1234", Name: "famku", User: "u", Password: "p@ss:w/rd?#"}
+	p := Params{Path: "/data/fondasi.db", Host: "db", Port: "1234", Name: "fondasi", User: "u", Password: "p@ss:w/rd?#"}
 	for name, wants := range map[string][]string{
-		SQLite:   {"file:/data/famku.db?", "journal_mode%28WAL%29", "foreign_keys%281%29", "busy_timeout%285000%29", "_time_format=sqlite", "_txlock=immediate"},
-		MySQL:    {"u:p@ss:w/rd?#@tcp(db:1234)/famku?", "parseTime=true", "clientFoundRows=true", "loc=UTC"},
-		MariaDB:  {"@tcp(db:1234)/famku?", "clientFoundRows=true"},
-		Postgres: {"postgres://u:p%40ss%3Aw%2Frd%3F%23@db:1234/famku?", "sslmode=prefer"},
+		SQLite:   {"file:/data/fondasi.db?", "journal_mode%28WAL%29", "foreign_keys%281%29", "busy_timeout%285000%29", "_time_format=sqlite", "_txlock=immediate"},
+		MySQL:    {"u:p@ss:w/rd?#@tcp(db:1234)/fondasi?", "parseTime=true", "clientFoundRows=true", "loc=UTC"},
+		MariaDB:  {"@tcp(db:1234)/fondasi?", "clientFoundRows=true"},
+		Postgres: {"postgres://u:p%40ss%3Aw%2Frd%3F%23@db:1234/fondasi?", "sslmode=prefer"},
 	} {
 		dsn := must(t, name).DSN(p)
 		for _, w := range wants {

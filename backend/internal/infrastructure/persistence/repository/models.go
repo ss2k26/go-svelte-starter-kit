@@ -3,7 +3,7 @@ package repository
 import (
 	"time"
 
-	"famku/internal/domain"
+	"fondasi/internal/domain"
 )
 
 // The row types carry the column mapping, so the domain entities stay free of database concerns.

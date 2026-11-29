@@ -1,5 +1,5 @@
 -- +goose Up
--- famku schema (PostgreSQL 13+). Same tables as the other engines; timestamps are TIMESTAMPTZ, comparisons are exact
+-- fondasi schema (PostgreSQL 13+). Same tables as the other engines; timestamps are TIMESTAMPTZ, comparisons are exact
 -- (usernames and emails are lower-cased by the application), foreign keys cascade. VARCHAR, not CHAR: no space padding.
 
 CREATE TABLE users (
