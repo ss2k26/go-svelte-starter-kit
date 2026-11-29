@@ -1,3 +1,4 @@
+-- +goose Up
 -- famku schema (SQLite 3.35+). Same tables as the MySQL schema; timestamps are DATETIME columns (stored as UTC text),
 -- ids and hashes are compared byte for byte (the default BINARY collation), foreign keys cascade.
 
@@ -75,3 +76,10 @@ CREATE TABLE audit_events (
 CREATE INDEX idx_audit_user ON audit_events (user_id, created_at);
 
 CREATE INDEX idx_audit_created ON audit_events (created_at);
+
+-- +goose Down
+DROP TABLE audit_events;
+DROP TABLE recovery_codes;
+DROP TABLE one_time_tokens;
+DROP TABLE sessions;
+DROP TABLE users;
