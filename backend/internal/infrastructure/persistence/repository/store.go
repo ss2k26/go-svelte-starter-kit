@@ -1,8 +1,8 @@
 package repository
 
 import (
-	"famku/internal/infrastructure/persistence/database"
-	"famku/internal/usecase"
+	"fondasi/internal/infrastructure/persistence/database"
+	"fondasi/internal/usecase"
 )
 
 // Compile-time proof that the repositories satisfy the ports.

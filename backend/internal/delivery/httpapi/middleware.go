@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"famku/internal/domain"
-	"famku/internal/infrastructure/ratelimit"
-	"famku/internal/usecase"
+	"fondasi/internal/domain"
+	"fondasi/internal/infrastructure/ratelimit"
+	"fondasi/internal/usecase"
 )
 
 type ctxKey int

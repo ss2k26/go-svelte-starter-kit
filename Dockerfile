@@ -1,6 +1,6 @@
-# famku: Go API + Svelte 5 SPA. Build context = this folder (backend/ and frontend/ side by side).
-#   platform:  bin/platform build-app famku
-#   registry:  docker build -t ghcr.io/org/famku:1.0.0 . && docker push ...   (then APP_IMAGE=... in the stack .env)
+# fondasi: Go API + Svelte 5 SPA. Build context = this folder (backend/ and frontend/ side by side).
+#   platform:  bin/platform build-app fondasi
+#   registry:  docker build -t ghcr.io/org/fondasi:1.0.0 . && docker push ...   (then APP_IMAGE=... in the stack .env)
 ARG GO_VERSION=1.27
 
 # --- 1) frontend: vite writes straight into the Go embed folder (see frontend/vite.config.ts)

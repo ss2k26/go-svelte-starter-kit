@@ -3,8 +3,8 @@ package repository
 import (
 	"context"
 
-	"famku/internal/domain"
-	"famku/internal/infrastructure/persistence/database"
+	"fondasi/internal/domain"
+	"fondasi/internal/infrastructure/persistence/database"
 )
 
 // AuditRepo implements usecase.AuditRepository (append only).

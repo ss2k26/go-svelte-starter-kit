@@ -3,9 +3,9 @@ package repository
 import (
 	"context"
 
-	"famku/internal/domain"
-	"famku/internal/infrastructure/persistence/database"
-	"famku/internal/infrastructure/persistence/sqlbuild"
+	"fondasi/internal/domain"
+	"fondasi/internal/infrastructure/persistence/database"
+	"fondasi/internal/infrastructure/persistence/sqlbuild"
 )
 
 // UserRepo implements usecase.UserRepository. Plain CRUD only, so everything goes through BaseRepo.

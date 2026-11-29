@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"famku/internal/domain"
+	"fondasi/internal/domain"
 )
 
 // Audit actions.
@@ -24,7 +24,7 @@ const (
 )
 
 type AuthConfig struct {
-	BaseURL              string // public URL used in emails, e.g. https://famku.example.com
+	BaseURL              string // public URL used in emails, e.g. https://fondasi.example.com
 	Issuer               string // shown in authenticator apps
 	RegistrationOpen     bool
 	RequireVerifiedEmail bool

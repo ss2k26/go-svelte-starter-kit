@@ -1,5 +1,5 @@
 // Light/dark mode: follows the system until the user picks one.
-const KEY = 'famku-theme';
+const KEY = 'fondasi-theme';
 
 function read(): 'light' | 'dark' | null {
   try {

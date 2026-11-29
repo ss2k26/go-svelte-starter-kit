@@ -1,5 +1,5 @@
 -- +goose Up
--- famku schema (SQLite 3.35+). Same tables as the MySQL schema; timestamps are DATETIME columns (stored as UTC text),
+-- fondasi schema (SQLite 3.35+). Same tables as the MySQL schema; timestamps are DATETIME columns (stored as UTC text),
 -- ids and hashes are compared byte for byte (the default BINARY collation), foreign keys cascade.
 
 CREATE TABLE users (

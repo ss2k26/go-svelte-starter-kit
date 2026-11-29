@@ -9,9 +9,9 @@ import (
 	"github.com/pressly/goose/v3"
 	"github.com/pressly/goose/v3/lock"
 
-	"famku/internal/infrastructure/persistence/database"
-	"famku/internal/infrastructure/persistence/dialect"
-	"famku/internal/infrastructure/persistence/migrations"
+	"fondasi/internal/infrastructure/persistence/database"
+	"fondasi/internal/infrastructure/persistence/dialect"
+	"fondasi/internal/infrastructure/persistence/migrations"
 )
 
 // Migrator runs the migrations of one database.

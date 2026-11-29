@@ -20,7 +20,7 @@
 <div class="mx-auto min-h-svh max-w-2xl p-4 pb-16">
   <header class="flex items-center justify-between py-4">
     <div>
-      <p class="text-lg font-semibold tracking-tight">famku</p>
+      <p class="text-lg font-semibold tracking-tight">fondasi</p>
       <p class="text-sm text-muted-foreground">{auth.user?.username} · {auth.user?.email}</p>
     </div>
     <div class="flex items-center gap-2">

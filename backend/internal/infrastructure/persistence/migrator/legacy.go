@@ -8,7 +8,7 @@ import (
 	"github.com/pressly/goose/v3"
 	gooseDB "github.com/pressly/goose/v3/database"
 
-	"famku/internal/infrastructure/persistence/dialect"
+	"fondasi/internal/infrastructure/persistence/dialect"
 )
 
 // legacyVersions maps the rows of the previous runner's schema_migrations table to Goose versions.

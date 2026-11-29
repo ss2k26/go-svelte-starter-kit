@@ -9,10 +9,10 @@ import (
 	"net/http"
 	"time"
 
-	"famku/internal/infrastructure/captcha"
-	"famku/internal/infrastructure/config"
-	"famku/internal/infrastructure/ratelimit"
-	"famku/internal/usecase"
+	"fondasi/internal/infrastructure/captcha"
+	"fondasi/internal/infrastructure/config"
+	"fondasi/internal/infrastructure/ratelimit"
+	"fondasi/internal/usecase"
 )
 
 type Deps struct {
@@ -40,9 +40,9 @@ var (
 
 func New(d Deps) http.Handler {
 	s := &Server{Deps: d}
-	s.cookieName = "famku_sid"
+	s.cookieName = "fondasi_sid"
 	if d.Cfg.CookieSecure && d.Cfg.CookieDomain == "" {
-		s.cookieName = "__Host-famku_sid" // browser-enforced: Secure, Path=/, no Domain
+		s.cookieName = "__Host-fondasi_sid" // browser-enforced: Secure, Path=/, no Domain
 	}
 	s.csp = contentSecurityPolicy(d.Cfg.CaptchaProvider)
 

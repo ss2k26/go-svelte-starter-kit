@@ -14,13 +14,13 @@ import (
 	"strings"
 	"time"
 
-	"famku/internal/infrastructure/persistence/dialect"
+	"fondasi/internal/infrastructure/persistence/dialect"
 )
 
 type Config struct {
 	Env       string // development | production
 	Port      string
-	PublicURL string // https://famku.example.com : used for e-mail links and the Origin check
+	PublicURL string // https://fondasi.example.com : used for e-mail links and the Origin check
 
 	// database
 	Store                                      string // sqlite | mysql | mariadb | postgres | memory  (env DB_DRIVER)
@@ -162,12 +162,12 @@ func Load() (*Config, error) {
 		PublicURL: strings.TrimRight(str("PUBLIC_URL", "http://localhost:8080"), "/"),
 
 		Store:             store,
-		SQLitePath:        str("SQLITE_PATH", "/data/famku.db"),
+		SQLitePath:        str("SQLITE_PATH", "/data/fondasi.db"),
 		DBDSN:             secret("DB_DSN"),
 		DBHost:            str("DB_HOST", dbHost),
 		DBPort:            str("DB_PORT", dbPort),
-		DBName:            str("DB_NAME", "famku"),
-		DBUser:            str("DB_USER", "famku"),
+		DBName:            str("DB_NAME", "fondasi"),
+		DBUser:            str("DB_USER", "fondasi"),
 		DBPassword:        secret("DB_PASSWORD"),
 		DBSSLMode:         oneOf("DB_SSLMODE", "prefer", "disable", "allow", "prefer", "require", "verify-ca", "verify-full"),
 		DBMaxOpenConns:    integer("DB_MAX_OPEN_CONNS", 0, 1, 1000),
@@ -207,7 +207,7 @@ func Load() (*Config, error) {
 		SMTPPort:   integer("SMTP_PORT", 587, 1, 65535),
 		SMTPUser:   str("SMTP_USER", ""),
 		SMTPPass:   secret("SMTP_PASSWORD"),
-		SMTPFrom:   str("SMTP_FROM", "Famku <no-reply@localhost>"),
+		SMTPFrom:   str("SMTP_FROM", "Fondasi <no-reply@localhost>"),
 		SMTPTLS:    oneOf("SMTP_TLS", "starttls", "starttls", "tls", "none"),
 	}
 	for _, o := range strings.Split(str("CORS_ALLOWED_ORIGINS", ""), ",") {
@@ -257,7 +257,7 @@ func Load() (*Config, error) {
 func (c *Config) validate(errs *[]string) {
 	u, err := url.Parse(c.PublicURL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		*errs = append(*errs, "PUBLIC_URL must be a full URL such as https://famku.example.com")
+		*errs = append(*errs, "PUBLIC_URL must be a full URL such as https://fondasi.example.com")
 		return
 	}
 	if c.CookieSite == http.SameSiteNoneMode && !c.CookieSecure {

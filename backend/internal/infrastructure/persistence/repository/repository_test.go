@@ -1,9 +1,9 @@
 // Integration tests against real databases. SQLite always runs (a temporary file). The servers run when their DSN is
 // set; use an EMPTY throw-away database, because the tests migrate it up and then all the way down:
 //
-//	TEST_POSTGRES_DSN='postgres://famku:famku@127.0.0.1:5432/famku_test?sslmode=disable'
-//	TEST_MYSQL_DSN='famku:famku@tcp(127.0.0.1:3306)/famku_test?parseTime=true&loc=UTC&clientFoundRows=true'
-//	TEST_MARIADB_DSN='famku:famku@tcp(127.0.0.1:3307)/famku_test?parseTime=true&loc=UTC&clientFoundRows=true'
+//	TEST_POSTGRES_DSN='postgres://fondasi:fondasi@127.0.0.1:5432/fondasi_test?sslmode=disable'
+//	TEST_MYSQL_DSN='fondasi:fondasi@tcp(127.0.0.1:3306)/fondasi_test?parseTime=true&loc=UTC&clientFoundRows=true'
+//	TEST_MARIADB_DSN='fondasi:fondasi@tcp(127.0.0.1:3307)/fondasi_test?parseTime=true&loc=UTC&clientFoundRows=true'
 package repository_test
 
 import (
@@ -20,12 +20,12 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 	_ "modernc.org/sqlite"
 
-	"famku/internal/domain"
-	"famku/internal/infrastructure/persistence/database"
-	"famku/internal/infrastructure/persistence/dialect"
-	"famku/internal/infrastructure/persistence/migrator"
-	"famku/internal/infrastructure/persistence/repository"
-	"famku/internal/infrastructure/persistence/sqlbuild"
+	"fondasi/internal/domain"
+	"fondasi/internal/infrastructure/persistence/database"
+	"fondasi/internal/infrastructure/persistence/dialect"
+	"fondasi/internal/infrastructure/persistence/migrator"
+	"fondasi/internal/infrastructure/persistence/repository"
+	"fondasi/internal/infrastructure/persistence/sqlbuild"
 )
 
 func TestEngines(t *testing.T) {

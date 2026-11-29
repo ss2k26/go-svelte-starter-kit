@@ -9,7 +9,7 @@
 <div class="relative flex min-h-svh items-center justify-center p-4">
   <div class="absolute top-4 right-4"><ThemeToggle /></div>
   <div class="w-full max-w-sm">
-    <p class="mb-6 text-center text-2xl font-semibold tracking-tight">famku</p>
+    <p class="mb-6 text-center text-2xl font-semibold tracking-tight">fondasi</p>
     <Card.Root>
       <Card.Header>
         <Card.Title>{title}</Card.Title>

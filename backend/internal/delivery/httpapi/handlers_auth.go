@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"time"
 
-	"famku/internal/domain"
-	"famku/internal/usecase"
+	"fondasi/internal/domain"
+	"fondasi/internal/usecase"
 )
 
 type userDTO struct {

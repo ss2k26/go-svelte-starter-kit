@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"famku/internal/domain"
+	"fondasi/internal/domain"
 )
 
 type Store struct {

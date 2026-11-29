@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"testing"
 
-	"famku/internal/infrastructure/persistence/dialect"
-	. "famku/internal/infrastructure/persistence/sqlbuild"
+	"fondasi/internal/infrastructure/persistence/dialect"
+	. "fondasi/internal/infrastructure/persistence/sqlbuild"
 )
 
 type stamps struct {

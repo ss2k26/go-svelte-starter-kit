@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"famku/internal/domain"
-	"famku/internal/infrastructure/persistence/database"
-	"famku/internal/infrastructure/persistence/sqlbuild"
+	"fondasi/internal/domain"
+	"fondasi/internal/infrastructure/persistence/database"
+	"fondasi/internal/infrastructure/persistence/sqlbuild"
 )
 
 // RecoveryRepo implements usecase.RecoveryCodeRepository.
