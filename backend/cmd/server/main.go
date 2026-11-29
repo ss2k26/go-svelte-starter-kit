@@ -2,13 +2,14 @@
 //
 //	server                       run the API (+ SPA depending on SPA_MODE)
 //	server -healthcheck          probe /healthz and exit 0/1 (container HEALTHCHECK)
-//	server -migrate              apply database migrations and exit
+//	server -migrate              apply pending database migrations and exit
+//	server -migrate-status       list the migrations and their state, then exit
+//	server -migrate-down         roll back the latest migration and exit (can destroy data)
 //	server -create-user          create a verified user (reads FAMKU_PASSWORD, -email, -name, -username); works with REGISTRATION_OPEN=false
 package main
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"flag"
 	"fmt"
@@ -25,10 +26,11 @@ import (
 	"famku/internal/infrastructure/captcha"
 	"famku/internal/infrastructure/config"
 	"famku/internal/infrastructure/mailer"
+	"famku/internal/infrastructure/persistence/database"
+	"famku/internal/infrastructure/persistence/dialect"
 	"famku/internal/infrastructure/persistence/memory"
-	"famku/internal/infrastructure/persistence/mysql"
-	"famku/internal/infrastructure/persistence/sqldb"
-	"famku/internal/infrastructure/persistence/sqlite"
+	"famku/internal/infrastructure/persistence/migrator"
+	"famku/internal/infrastructure/persistence/repository"
 	"famku/internal/infrastructure/ratelimit"
 	"famku/internal/infrastructure/security"
 	"famku/internal/infrastructure/webui"
@@ -47,7 +49,9 @@ type stores struct {
 
 func main() {
 	healthcheck := flag.Bool("healthcheck", false, "probe /healthz and exit")
-	migrateOnly := flag.Bool("migrate", false, "apply database migrations and exit")
+	migrateUp := flag.Bool("migrate", false, "apply database migrations and exit")
+	migrateDown := flag.Bool("migrate-down", false, "roll back the latest migration and exit (can destroy data)")
+	migrateStatus := flag.Bool("migrate-status", false, "show the state of the migrations and exit")
 	createUser := flag.Bool("create-user", false, "create a verified user (password from FAMKU_PASSWORD)")
 	email := flag.String("email", "", "with -create-user")
 	name := flag.String("name", "", "with -create-user")
@@ -80,12 +84,16 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	st, closeDB := openStore(ctx, cfg, logger, *migrateOnly)
-	defer closeDB()
-	if *migrateOnly {
-		logger.Info("migrations applied")
+	if *migrateUp || *migrateDown || *migrateStatus {
+		if err := runMigrationCommand(ctx, cfg, logger, *migrateUp, *migrateDown, *migrateStatus); err != nil {
+			logger.Error("migration", "err", err)
+			os.Exit(1)
+		}
 		return
 	}
+
+	st, closeDB := openStore(ctx, cfg, logger)
+	defer closeDB()
 
 	// ---- infrastructure adapters ----
 	hasher := security.NewArgon2Hasher(security.Argon2Params{MemoryKiB: cfg.Argon2MemoryKiB, Iterations: cfg.Argon2Iterations,
@@ -161,73 +169,114 @@ func main() {
 	logger.Info("stopped")
 }
 
-func openStore(ctx context.Context, cfg *config.Config, logger *slog.Logger, forceMigrate bool) (*stores, func()) {
+func openStore(ctx context.Context, cfg *config.Config, logger *slog.Logger) (*stores, func()) {
 	if cfg.Store == "memory" {
 		logger.Warn("DB_DRIVER=memory: data is lost on restart")
 		m := memory.New()
 		return &stores{users: m.Users(), sessions: m.Sessions(), tokens: m.Tokens(), recovery: m.Recovery(), audit: m.AuditLog(),
 			ping: func(context.Context) error { return nil }}, func() {}
 	}
-	var (
-		db      *sql.DB
-		err     error
-		migrate func(context.Context, *sql.DB) error
-		newRepo func(*sql.DB) *sqldb.Store
-	)
-	switch cfg.Store {
-	case "sqlite":
-		if err = os.MkdirAll(filepath.Dir(cfg.SQLitePath), 0o700); err != nil {
-			logger.Error("sqlite: cannot create the data directory", "err", err)
-			os.Exit(2)
-		}
-		db, err = sql.Open("sqlite", sqlite.DSN(cfg.SQLitePath))
-		migrate, newRepo = sqlite.Migrate, sqlite.New
-		db.SetMaxOpenConns(4) // WAL: many readers, one writer at a time (waits up to busy_timeout)
-		db.SetMaxIdleConns(4)
-		logger.Info("database", "driver", "sqlite", "path", cfg.SQLitePath)
-	default: // mysql
-		db, err = sql.Open("mysql", cfg.DSN())
-		migrate, newRepo = mysql.Migrate, mysql.New
-		if err == nil {
-			db.SetMaxOpenConns(10)
-			db.SetMaxIdleConns(5)
-			db.SetConnMaxLifetime(30 * time.Minute)
-		}
-		logger.Info("database", "driver", "mysql", "host", cfg.DBHost, "name", cfg.DBName)
-	}
+	db, err := openDatabase(ctx, cfg, logger)
 	if err != nil {
 		logger.Error("database", "err", err)
-		os.Exit(2)
-	}
-	// the database container may still be starting: retry for a while (SQLite answers at once)
-	var pingErr error
-	for i := 0; i < 30; i++ {
-		c, cancel := context.WithTimeout(ctx, 5*time.Second)
-		pingErr = db.PingContext(c)
-		cancel()
-		if pingErr == nil {
-			break
-		}
-		logger.Warn("waiting for the database", "err", pingErr)
-		select {
-		case <-ctx.Done():
-			os.Exit(1)
-		case <-time.After(2 * time.Second):
-		}
-	}
-	if pingErr != nil {
-		logger.Error("database unreachable", "err", pingErr)
 		os.Exit(1)
 	}
-	if cfg.AutoMigrate || forceMigrate {
-		if err := migrate(ctx, db); err != nil {
+	if cfg.AutoMigrate {
+		m, err := migrator.New(db, logger)
+		if err == nil {
+			err = m.Up(ctx)
+		}
+		if err != nil {
 			logger.Error("migration failed", "err", err)
 			os.Exit(1)
 		}
 	}
-	s := newRepo(db)
-	return &stores{users: s.Users(), sessions: s.Sessions(), tokens: s.Tokens(), recovery: s.Recovery(), audit: s.AuditLog(), ping: s.Ping},
+	s := repository.NewStore(db)
+	return &stores{users: s.Users, sessions: s.Sessions, tokens: s.Tokens, recovery: s.Recovery, audit: s.Audit, ping: db.Ping},
 		func() { _ = db.Close() }
+}
+
+// openDatabase opens the configured engine and waits until it answers.
+func openDatabase(ctx context.Context, cfg *config.Config, logger *slog.Logger) (*database.DB, error) {
+	if cfg.Store == dialect.SQLite && cfg.DBDSN == "" {
+		if err := os.MkdirAll(filepath.Dir(cfg.SQLitePath), 0o700); err != nil {
+			return nil, fmt.Errorf("sqlite: cannot create the data directory: %w", err)
+		}
+		logger.Info("database", "driver", cfg.Store, "path", cfg.SQLitePath)
+	} else if cfg.DBDSN != "" {
+		logger.Info("database", "driver", cfg.Store, "source", "DB_DSN") // the DSN holds the password: never log it
+	} else {
+		logger.Info("database", "driver", cfg.Store, "host", cfg.DBHost, "name", cfg.DBName)
+	}
+	db, err := database.Open(database.Options{Driver: cfg.Store, DSN: cfg.DBDSN, Params: cfg.DBParams(),
+		MaxOpenConns: cfg.DBMaxOpenConns, MaxIdleConns: cfg.DBMaxIdleConns, ConnMaxLifetime: cfg.DBConnMaxLifetime})
+	if err != nil {
+		return nil, err
+	}
+	// the database container may still be starting: retry for a while (SQLite answers at once)
+	for attempt := 1; ; attempt++ {
+		c, cancel := context.WithTimeout(ctx, 5*time.Second)
+		err = db.Ping(c)
+		cancel()
+		if err == nil {
+			return db, nil
+		}
+		if attempt == 30 {
+			break
+		}
+		logger.Warn("waiting for the database", "err", err)
+		select {
+		case <-ctx.Done():
+			_ = db.Close()
+			return nil, ctx.Err()
+		case <-time.After(2 * time.Second):
+		}
+	}
+	_ = db.Close()
+	return nil, fmt.Errorf("database unreachable: %w", err)
+}
+
+// runMigrationCommand serves -migrate, -migrate-down and -migrate-status.
+func runMigrationCommand(ctx context.Context, cfg *config.Config, logger *slog.Logger, up, down, status bool) error {
+	n := 0
+	for _, f := range []bool{up, down, status} {
+		if f {
+			n++
+		}
+	}
+	if n != 1 {
+		return errors.New("use only one of -migrate, -migrate-down, -migrate-status")
+	}
+	if cfg.Store == "memory" {
+		return errors.New("DB_DRIVER=memory has no migrations")
+	}
+	db, err := openDatabase(ctx, cfg, logger)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	m, err := migrator.New(db, logger)
+	if err != nil {
+		return err
+	}
+	switch {
+	case up:
+		return m.Up(ctx)
+	case down:
+		return m.Down(ctx)
+	}
+	list, err := m.Status(ctx)
+	if err != nil {
+		return err
+	}
+	for _, s := range list {
+		applied := "-"
+		if !s.AppliedAt.IsZero() {
+			applied = s.AppliedAt.UTC().Format(time.RFC3339)
+		}
+		fmt.Printf("%-8s %-20s %s\n", s.State, applied, s.Source.Path)
+	}
+	return nil
 }
 
 // janitor removes expired sessions/tokens and idle limiter entries.

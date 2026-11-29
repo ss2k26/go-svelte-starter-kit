@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"famku/internal/infrastructure/persistence/dialect"
 )
 
 type Config struct {
@@ -21,9 +23,13 @@ type Config struct {
 	PublicURL string // https://famku.example.com : used for e-mail links and the Origin check
 
 	// database
-	Store                                      string // sqlite | mysql | memory  (env DB_DRIVER)
+	Store                                      string // sqlite | mysql | mariadb | postgres | memory  (env DB_DRIVER)
 	SQLitePath                                 string // file of the SQLite database (DB_DRIVER=sqlite)
+	DBDSN                                      string // full driver DSN; replaces the fields below
 	DBHost, DBPort, DBName, DBUser, DBPassword string
+	DBSSLMode                                  string // PostgreSQL only
+	DBMaxOpenConns, DBMaxIdleConns             int    // 0 = the dialect's default
+	DBConnMaxLifetime                          time.Duration
 	AutoMigrate                                bool
 
 	// SPA + CORS + cookies (platform contract, see docs/go-apps.md)
@@ -138,19 +144,36 @@ func Load() (*Config, error) {
 		return def
 	}
 
+	// "memory" is not a SQL engine; every other value must be a known dialect
+	store := dialect.Canonical(str("DB_DRIVER", dialect.SQLite))
+	var dbHost, dbPort string
+	if store != "memory" {
+		if d, err := dialect.Get(store); err != nil {
+			errs = append(errs, "DB_DRIVER must be one of sqlite|mysql|mariadb|postgres|memory")
+		} else {
+			dbPort = d.DefaultPort()
+		}
+		dbHost = map[string]string{dialect.MySQL: "mysql84", dialect.MariaDB: "mariadb", dialect.Postgres: "postgres"}[store]
+	}
+
 	c := &Config{
 		Env:       oneOf("APP_ENV", "development", "development", "production"),
 		Port:      str("PORT", "8080"),
 		PublicURL: strings.TrimRight(str("PUBLIC_URL", "http://localhost:8080"), "/"),
 
-		Store:       oneOf("DB_DRIVER", "sqlite", "sqlite", "mysql", "memory"),
-		SQLitePath:  str("SQLITE_PATH", "/data/famku.db"),
-		DBHost:      str("DB_HOST", "mysql84"),
-		DBPort:      str("DB_PORT", "3306"),
-		DBName:      str("DB_NAME", "famku"),
-		DBUser:      str("DB_USER", "famku"),
-		DBPassword:  secret("DB_PASSWORD"),
-		AutoMigrate: boolean("AUTO_MIGRATE", true),
+		Store:             store,
+		SQLitePath:        str("SQLITE_PATH", "/data/famku.db"),
+		DBDSN:             secret("DB_DSN"),
+		DBHost:            str("DB_HOST", dbHost),
+		DBPort:            str("DB_PORT", dbPort),
+		DBName:            str("DB_NAME", "famku"),
+		DBUser:            str("DB_USER", "famku"),
+		DBPassword:        secret("DB_PASSWORD"),
+		DBSSLMode:         oneOf("DB_SSLMODE", "prefer", "disable", "allow", "prefer", "require", "verify-ca", "verify-full"),
+		DBMaxOpenConns:    integer("DB_MAX_OPEN_CONNS", 0, 1, 1000),
+		DBMaxIdleConns:    integer("DB_MAX_IDLE_CONNS", 0, 1, 1000),
+		DBConnMaxLifetime: duration("DB_CONN_MAX_LIFETIME", 0),
+		AutoMigrate:       boolean("AUTO_MIGRATE", true),
 
 		SPAMode:      oneOf("SPA_MODE", "embedded", "embedded", "dir", "external", "none"),
 		SPADir:       str("SPA_DIR", "/spa"),
@@ -246,8 +269,17 @@ func (c *Config) validate(errs *[]string) {
 	if c.MailDriver == "smtp" && c.SMTPHost == "" {
 		*errs = append(*errs, "MAIL_DRIVER=smtp needs SMTP_HOST")
 	}
-	if c.Store == "mysql" && c.DBPassword == "" && c.Production() {
+	server := c.Store == dialect.MySQL || c.Store == dialect.MariaDB || c.Store == dialect.Postgres
+	if server && c.DBDSN == "" && c.DBPassword == "" && c.Production() {
 		*errs = append(*errs, "DB_PASSWORD (or DB_PASSWORD_FILE) is required in production")
+	}
+	if c.DBDSN != "" && (c.Store == dialect.MySQL || c.Store == dialect.MariaDB) {
+		// without these, timestamps do not scan and an unchanged UPDATE looks like a missing row
+		for _, want := range []string{"parseTime=true", "clientFoundRows=true"} {
+			if !strings.Contains(c.DBDSN, want) {
+				*errs = append(*errs, "DB_DSN for MySQL/MariaDB must contain "+want)
+			}
+		}
 	}
 	if c.SPAMode == "external" && len(c.CORSOrigins) == 0 {
 		c.Warnings = append(c.Warnings, "SPA_MODE=external without CORS_ALLOWED_ORIGINS: browsers will block the frontend")
@@ -284,14 +316,8 @@ func (c *Config) validate(errs *[]string) {
 	}
 }
 
-// DSN builds the go-sql-driver/mysql connection string (UTC, utf8mb4, sane timeouts).
-func (c *Config) DSN() string {
-	q := url.Values{}
-	q.Set("parseTime", "true")
-	q.Set("loc", "UTC")
-	q.Set("charset", "utf8mb4")
-	q.Set("timeout", "5s")
-	q.Set("readTimeout", "30s")
-	q.Set("writeTimeout", "30s")
-	return fmt.Sprintf("%s:%s@tcp(%s)/%s?%s", c.DBUser, c.DBPassword, net.JoinHostPort(c.DBHost, c.DBPort), c.DBName, q.Encode())
+// DBParams are the connection settings in the form the dialects use to build a DSN.
+func (c *Config) DBParams() dialect.Params {
+	return dialect.Params{Path: c.SQLitePath, Host: c.DBHost, Port: c.DBPort, Name: c.DBName, User: c.DBUser,
+		Password: c.DBPassword, SSLMode: c.DBSSLMode}
 }

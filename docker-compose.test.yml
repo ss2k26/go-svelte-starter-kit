@@ -1,0 +1,22 @@
+# Throw-away databases for the repository tests (make test-all-db). Data lives in memory.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: famku, POSTGRES_PASSWORD: famku, POSTGRES_DB: famku_test }
+    ports: ["127.0.0.1:55432:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "famku", "-d", "famku_test"], interval: 2s, retries: 60 }
+  mysql:
+    image: mysql:8.4
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_bin"]
+    environment: { MYSQL_USER: famku, MYSQL_PASSWORD: famku, MYSQL_DATABASE: famku_test, MYSQL_ROOT_PASSWORD: root }
+    ports: ["127.0.0.1:53306:3306"]
+    tmpfs: [/var/lib/mysql]
+    healthcheck: { test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ufamku", "-pfamku"], interval: 2s, retries: 60 }
+  mariadb:
+    image: mariadb:11.4
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_bin"]
+    environment: { MARIADB_USER: famku, MARIADB_PASSWORD: famku, MARIADB_DATABASE: famku_test, MARIADB_ROOT_PASSWORD: root }
+    ports: ["127.0.0.1:53307:3306"]
+    tmpfs: [/var/lib/mysql]
+    healthcheck: { test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"], interval: 2s, retries: 60 }

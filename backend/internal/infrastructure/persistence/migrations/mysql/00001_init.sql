@@ -1,4 +1,5 @@
--- famku schema v1 (MySQL 8.x / MariaDB 10.6+). All identifiers and hashes use utf8mb4_bin (exact match).
+-- +goose Up
+-- famku schema v1 (MySQL 8.0.19+ / MariaDB 10.6+). All identifiers and hashes use utf8mb4_bin (exact match).
 
 CREATE TABLE users (
   id               CHAR(32)     NOT NULL,
@@ -69,3 +70,10 @@ CREATE TABLE audit_events (
   KEY idx_audit_user (user_id, created_at),
   KEY idx_audit_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- +goose Down
+DROP TABLE audit_events;
+DROP TABLE recovery_codes;
+DROP TABLE one_time_tokens;
+DROP TABLE sessions;
+DROP TABLE users;

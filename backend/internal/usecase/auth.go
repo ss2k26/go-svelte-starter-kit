@@ -673,11 +673,13 @@ func (s *Auth) audit(ctx context.Context, userID, action string, m ClientMeta, d
 		UserAgent: clip(m.UserAgent, 255), Detail: detail, CreatedAt: s.Clock.Now()})
 }
 
+// clip cuts s to at most n bytes of valid UTF-8: databases (PostgreSQL, strict MySQL) refuse a broken character,
+// which would make a sign-in with a long or malformed User-Agent fail.
 func clip(s string, n int) string {
 	if len(s) > n {
-		return s[:n]
+		s = s[:n]
 	}
-	return s
+	return strings.ToValidUTF8(s, "")
 }
 
 // CreateVerifiedUser is the administrative path (CLI): no registration switch, no captcha, e-mail already trusted.
